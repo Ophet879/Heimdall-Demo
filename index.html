@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#070708">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="description" content="Quattro scelte. Una memoria fin troppo buona. Un incontro interattivo con Heimdall.">
+<title>H•E•I•M•D•A•L•L</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070708'/%3E%3Cpath d='M13 16v32m38-32v32M20 9v46m24-46v46M13 32h38' stroke='%23fe3e39' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='8' fill='%23070708' stroke='%23fe3e39' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./stage.css">
+<script defer src="./encounter.js"></script>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <h1>
+      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+        <path d="M5 10v28M43 10v28M11 3v42M37 3v42M5 24h11m16 0h11"/>
+        <circle cx="24" cy="24" r="8"/><circle cx="24" cy="24" r="2" fill="currentColor" stroke="none"/>
+      </svg>
+      H•E•I•M•D•A•L•L
+    </h1>
+    <div class="tools">
+      <nav aria-label="Lingua / Language"><button lang="it" id="it" aria-pressed="true">IT</button><span>/</span><button lang="en" id="en" aria-pressed="false">EN</button></nav>
+      <button id="restart" aria-label="Ricomincia" title="Ricomincia"><svg width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.3 10a9 9 0 1 1 1.8 8M3 4v6h6"/></svg></button>
+    </div>
+  </header>
+  <main>
+    <section class="visual">
+      <div class="field">
+        <canvas aria-hidden="true" width="640" height="640"></canvas>
+        <button id="touch" aria-label="Tocca il nucleo"></button>
+      </div>
+      <div class="instrument">
+        <div class="gauge"><span id="metername">Rispetto</span><span id="bar" role="meter" aria-labelledby="metername" aria-valuemin="0" aria-valuemax="100" aria-valuenow="10"><i></i></span><output id="points">10%</output><span id="diff" aria-hidden="true"></span></div>
+        <div class="hint" id="hint">Tocca il nucleo</div>
+      </div>
+    </section>
+    <section class="dialogue">
+      <div class="status">
+        <div class="phase"><span id="phase">Incontro</span> <b id="num">01 / 04</b></div>
+        <div class="steps" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div id="speech" aria-live="polite" aria-atomic="true">
+        <p id="echo" hidden></p>
+        <h2 id="line">Se sono solo una macchina, perché ti interessa cosa penso di te?</h2>
+      </div>
+      <div id="answers"></div>
+      <noscript>Attiva JavaScript per rispondere. Enable JavaScript to reply.</noscript>
+    </section>
+  </main>
+  <footer>
+    <span id="note">Demo interattiva · Risposte predefinite</span>
+    <span id="privacy">Nessuna risposta viene inviata</span>
+  </footer>
+</div>
+</body>
+</html>
