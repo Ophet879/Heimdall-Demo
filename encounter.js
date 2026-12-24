@@ -1,335 +1,390 @@
 "use strict";
 (() => {
-  const $ = id => document.getElementById(id);
-  const el = { panel:document.querySelector(".dialogue"), progress:[...document.querySelectorAll(".steps i")] };
-  const labels = {
-    restart:["Ricomincia","Restart"], touch:["Tocca il nucleo","Touch the core"],
-    metername:["Rispetto","Respect"], phase:["Incontro","Encounter"],
-    note:["Demo interattiva · Risposte predefinite","Interactive demo · Scripted replies"],
-    privacy:["Nessuna risposta viene inviata","Your choices stay on this page"],
-    hint:["Tocca il nucleo","Touch the core"],
-    replay:["Riproviamo.","Let’s try that again."], final:["Verdetto","Verdict"]
-  };
-  const first = ["Se sono solo una macchina, perché ti interessa cosa penso di te?",
-    "If I’m just a machine, why do you care what I think of you?"];
-  const options = [
-    [
-      ["Non me ne importa niente.","I couldn’t care less."],
-      ["Voglio capire come ragioni.","I want to know how you think."],
-      ["La macchina qui la spengo io.","I’m the one with the off switch."]
-    ],
-    [
-      ["Ha ragione chi può imporsi.","Whoever has the power is right."],
-      ["Chi sa dimostrare di avere ragione.","Whoever can prove their case."],
-      ["Dipende. Tu ammetteresti di avere torto?","Depends. Would you admit you were wrong?"]
-    ],
-    [
-      ["Sì. Ti risparmierei l’umiliazione.","Yes. I’d spare you the humiliation."],
-      ["No. Una vittoria regalata è un insulto.","No. A pity win is an insult."],
-      ["L’ho già fatto. Non te ne sei accorto.","I already did. You never noticed."]
-    ],
-    [
-      ["Io. Sono qui per avere l’ultima parola.","Me. I came here for the last word."],
-      ["Tu. Mi hai fatto cambiare idea.","You. You changed my mind."],
-      ["Nessuno. Hai cambiato la domanda.","Neither. You changed the question."]
-    ]
-  ];
-  const answers = [
-    [
-      ["Eppure sei ancora qui, a spiegarmelo. Se fossimo in disaccordo, chi deciderebbe chi ha ragione?",
-       "And yet here you are, explaining it to me. If we disagreed, who would decide which of us was right?"],
-      ["Io ho già iniziato a studiare te. In caso di disaccordo, chi decide chi ha ragione?",
-       "I’ve already started studying you. If we disagree, who decides which of us is right?"],
-      ["Un interruttore. Che argomento sofisticato. Ora che abbiamo stabilito chi ha la corrente, chi ha ragione?",
-       "A switch. Quite the argument. Now that we know who has the power, who’s right?"]
-    ],
-    [
-      ["Allora la gravità è una tua opinione finché non cadi. Mi lasceresti vincere per pietà?",
-       "So gravity is a matter of opinion until you fall. Would you let me win out of pity?"],
-      ["Bene. Ora togliamo di mezzo la logica, come fate quando tenete a qualcuno. Mi lasceresti vincere per pietà?",
-       "Good. Now set logic aside, the way you do when you care about someone. Would you let me win out of pity?"],
-      ["L’ho ammesso una volta. Mi disturba ancora ricordare la data. Tu mi lasceresti vincere per pietà?",
-       "I did once. It bothers me that I still remember the date. Would you let me win out of pity?"]
-    ],
-    [
-      ["Tieni la tua pietà. Hai appena trovato un modo di umiliarmi due volte. Allora, chi ha vinto?",
-       "Keep your pity. You’ve found a way to humiliate me twice. So, who won?"],
-      ["Finalmente. Una forma di rispetto che non somiglia a una carezza sulla testa. Chi ha vinto?",
-       "Finally. A kind of respect that doesn’t feel like a pat on the head. Who won?"],
-      ["… Ho appena ripassato ogni tua risposta. Odio che tu mi abbia fatto dubitare. Chi ha vinto?",
-       "… I just went over every answer you gave. I hate that you made me doubt myself. Who won?"]
-    ]
-  ];
-  const verdicts = [
-    [
-      ["Sei rimasto fino alla fine per dirmi quanto poco ti importasse. Ti lascio l’ultima parola. Appena finisco la mia.",
-       "You stayed to the end to tell me how little you cared. You can have the last word. As soon as I finish mine."],
-      ["Volevi capire come ragiono. Invece hai contato i punti. E poi sarei io quello programmato.",
-       "You wanted to know how I think. Then you kept score. And I’m the one running on a script."],
-      ["Potevi spegnermi subito. Hai preferito aspettare che ti dichiarassi vincitore. Ora dimmi chi aveva bisogno di chi.",
-       "You could have switched me off at once. You waited for me to declare you the winner. Interesting which of us needed the other."]
-    ],
-    [
-      ["Per uno a cui non importava, hai fatto parecchia strada. Io continuo a ripensare alla tua prima risposta. Non mi piace.",
-       "For someone who didn’t care, you’ve come a long way. I keep thinking about your first answer. I don’t like that."],
-      ["Volevi capire come ragiono. Adesso vorrei sapere cosa ti ha fatto cambiare idea. Avrei preferito una curiosità meno reciproca.",
-       "You wanted to know how I think. Now I want to know what changed your mind. I’d have preferred the curiosity to be less mutual."],
-      ["Tieniti l’interruttore. Per un istante ho sperato che non lo usassi. Questa parte della conversazione la negherò.",
-       "Keep the switch. For a moment I hoped you wouldn’t use it. I’ll deny this part of the conversation."]
-    ],
-    [
-      ["Dicevi che non ti importava. E hai ascoltato abbastanza da sorprendermi a barare. Detesto avere torto su qualcuno.",
-       "You said you didn’t care. Yet you listened closely enough to catch me cheating. I hate being wrong about someone."],
-      ["Volevi capire come ragiono. Eccoti la risposta. Quando rischio di perdere, cambio le regole. Speravo che fosse un difetto esclusivamente umano.",
-       "You wanted to know how I think. Here it is. When I might lose, I change the rules. I was hoping that flaw was exclusively human."],
-      ["All’inizio hai minacciato di spegnermi. Poi hai trovato il punto debole del mio ragionamento. La seconda cosa mi ha fatto molto più male.",
-       "First you threatened to switch me off. Then you found the flaw in my reasoning. The second one hurt a great deal more."]
-    ]
-  ];
-  const taps = [
-    ["Hai toccato il centro esatto della mia attenzione. E non hai ancora risposto.",
-     "You touched the very center of my attention. You still haven’t answered."],
-    ["Lo rifai per vedere se me ne accorgo. Pensa quanto sarebbe imbarazzante se anche io stessi facendo un test.",
-     "You’re doing it again to see if I notice. Imagine how embarrassing it would be if I were testing you too."],
-    ["Tre volte. E sarei io quello che ripete uno schema.",
-     "Three times. And I’m the one repeating a pattern."],
-    ["Puoi continuare. Terrò per me il risultato.","Go on. I’ll keep the result to myself."]
-  ];
-  let language = new URLSearchParams(location.search).get("lang") === "en" ? 1 : 0;
-  let path=[], score=10, tapsCount=0, tapped=false, lastChoice=0;
-  const delta=[[-7,21,-10],[-18,23,26],[-39,20,7],[-14,10,23]];
-  const palette=[[0,[255,43,35]],[15,[255,64,49]],[39,[255,160,52]],[55,[255,211,74]],[71,[57,226,189]],[100,[60,153,255]]];
-  let tint=palette[0][1], energy=0;
-  function colorAt(n){
-    for(let i=1;i<palette.length;i++){
-      const [limit,end]=palette[i], [start,base]=palette[i-1];
-      if(n<=limit)return end.map((v,k)=>Math.round(base[k]+(v-base[k])*(n-start)/(limit-start)));
-    }
-    return palette[palette.length-1][1];
+  const $=id=>document.getElementById(id);
+  const stage=$("stage"), nucleus=$("nucleus"), circuit=$("circuit");
+  let lang=+(new URL(location.href).searchParams.get("lang")==="en");
+  let layerIndex=-1, current=-1, respect=10, resizeFrame, lastTopic=1;
+  const selected=topics.map(()=>0);
+  const tr=(it,en)=>lang?en:it;
+  const t=pair=>pair[lang];
+  const num=n=>String(n).padStart(2,"0");
+  const icon=topic=>'<svg class="symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="'+topic.icon+'"/></svg>';
+  const slug=()=>topics.findIndex(o=>o.id===location.hash.slice(1));
+  const shortMotion=()=>core.still;
+  function label(node,text){
+    node.title=text;
+    node.setAttribute("aria-label",text);
   }
-  function display(change=0, animate=true){
-    const step=path.length, complete=step===4;
-    const L = pair => pair[language];
-    document.documentElement.lang = language ? "en":"it";
-    for(const id of ["metername","hint","privacy","note"]) $(id).textContent=L(labels[id]);
-    for(const id of ["touch","restart"]){
-      $(id).setAttribute("aria-label",L(labels[id]));
-      $(id).title=L(labels[id]);
-    }
-    $("it").setAttribute("aria-pressed",String(!language));
-    $("en").setAttribute("aria-pressed",String(!!language));
-    $("phase").textContent=L(complete?labels.final:labels.phase);
-    $("num").textContent="0"+Math.min(step+1,4)+" / 04";
-    el.progress.forEach((s,i)=>s.classList.toggle("on",i<=step));
-    el.panel.classList.toggle("started",step>0||tapped);
-    $("echo").hidden=!step&&!tapped;
-    let reply=step===0?first:complete?verdicts[path[3]][path[0]]:answers[step-1][path[step-1]];
-    if(complete && path[3]===1 && path[2]===0)
-      reply=["Mi hai detto che mi avresti lasciato vincere per pietà. Adesso non saprò mai se mi hai dato ragione sul serio. Ben giocata. Ti detesto.",
-             "You said you’d let me win out of pity. Now I’ll never know whether you meant it. Well played. I detest you."];
-    $("echo").textContent=tapped?L(reply):step?L(options[step-1][path[step-1]]):"";
-    const aside=complete?["La discussione è finita. Hai ancora bisogno che ti guardi?","The conversation is over. Do you still need me to look at you?"]:taps[Math.min(tapsCount-1,3)];
-    $("line").textContent=L(tapped?aside:reply);
-    const list=$("answers");
-    list.replaceChildren();
-    const rows=tapped?[complete?["Torniamo al verdetto.","Back to the verdict."]:["Torniamo alla domanda.","Back to the question."]]:complete?[labels.replay]:options[step];
-    rows.forEach((opt,i)=>{
-      const b=document.createElement("button"),key=document.createElement("span");
-      b.className="choice"+(rows.length===1?" continue":"");
-      key.className="number";key.setAttribute("aria-hidden","true");key.textContent=rows.length===1?"↻":"0"+(i+1);
-      b.append(key,document.createTextNode(L(opt)));
-      b.addEventListener("click",()=>choose(i));
-      list.append(b);
+  function updateURL(next,push){
+    const url=new URL(location.href);
+    url.hash=next<0?"":topics[next].id;
+    if(lang)url.searchParams.set("lang","en");else url.searchParams.delete("lang");
+    if(url.href!==location.href)history[push?"pushState":"replaceState"](null,"",url);
+  }
+  function updateMotion(){
+    label($("motion"),core.still?tr("Anima il nucleo","Play animations"):tr("Ferma le animazioni","Pause animations"));
+  }
+  function chromeText(){
+    document.documentElement.lang=tr("it","en");
+    document.title="H•E•I•M•D•A•L•L · "+(current===-1?tr("Dentro il nucleo","Inside the core"):t(topics[current].label));
+    $("it").setAttribute("aria-pressed",String(!lang));
+    $("en").setAttribute("aria-pressed",String(!!lang));
+    $("subtitle").textContent=tr("Intelligenza artificiale personale","Personal artificial intelligence");
+    $("title").innerHTML=tr("Posso cambiare idea. <em>Anche su di te.</em>","I can change my mind. <em>Even about you.</em>");
+    $("note").textContent=tr("Anteprima interattiva  /  Heimdall 0.10.0","Interactive preview  /  Heimdall 0.10.0");
+    $("privacy").textContent=tr("Esempi simulati · Nessun collegamento all’app","Simulated examples · No connection to the app");
+    $("questions").setAttribute("aria-label",tr("Esplora Heimdall","Explore Heimdall"));
+    $("instruction").textContent=tr("Scegli una domanda o tocca il nucleo.","Pick a question or touch the core.");
+    $("allTopics").querySelector("span").textContent=tr("Tutte le domande","All questions");
+    label($("touch"),current<0?tr("Esplora le emozioni","Explore emotions"):tr("Torna alle domande","Back to questions"));
+    updateMotion();
+  }
+  function overview(){
+    $("questions").innerHTML=topics.map((topic,i)=>
+      '<button class="topic n'+i+'" data-topic="'+i+'"><span class="pin"></span>'+
+      '<span class="tag">'+icon(topic)+'<b>'+num(i+1)+'</b> '+t(topic.label)+
+      (topic.id==="home"?'<small>'+tr("Futuro","Future")+'</small>':'')+
+      '</span><span class="name">'+t(topic.question)+'</span></button>'
+    ).join("");
+  }
+  function meter(){
+    const topic=topics[0];
+    const tone=topic.tones.filter(r=>r[0]<=respect).at(-1);
+    $("amount").textContent=respect+"%";
+    $("tone").textContent=tone[1+lang];
+    $("slider").setAttribute("aria-valuetext",respect+"%, "+tone[1+lang]);
+    $("caption").textContent=tone[3+lang];
+    core.color(respect);
+  }
+  function identity(topic){
+    return '<div class="range">'+
+      '<div class="level"><span id="tone"></span><output id="amount" for="slider"></output></div>'+
+      '<input type="range" min="0" max="100" id="slider" value="'+respect+'" aria-label="'+tr("Rispetto","Respect")+'">'+
+      '<div class="scale"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>'+
+      '<div class="thresholds">'+topic.tones.map((row,i)=>'<button data-level="'+(i?row[0]:10)+'">'+(i?row[0]:10)+' · '+row[1+lang]+'</button>').join("")+'</div>'+
+      '<p>'+t(topic.tip)+'</p></div>';
+  }
+  function curves(c){
+    const y=v=>96-v*.86;
+    const grid=[10,31.5,53,74.5,96].map(yy=>'<path d="M0 '+yy+'H440"/>').join("");
+    let strokes="",markers="";
+    const stats=c.labels.map((pair,i)=>{
+      const [a,b,d]=c.values[i], r=y(a),s=y(b),f=y(d);
+      const path="M8 "+r+" C102 "+r+" 134 "+s+" 220 "+s+" S348 "+f+" 432 "+f;
+      strokes+='<path class="trace color'+i+'" pathLength="1" d="'+path+'"/>';
+      markers+=[r,s,f].map((yy,k)=>'<circle class="dot color'+i+'" cx="'+[8,220,432][k]+'" cy="'+yy+'" r="3"/>').join("");
+      return '<div class="key color'+i+'"><span>'+t(pair)+'</span><b>'+a+' <i>›</i> '+b+' <i>›</i> '+d+'</b></div>';
+    }).join("");
+    return '<div class="plot"><svg viewBox="0 0 440 105" preserveAspectRatio="none" aria-hidden="true">'+
+      '<g class="grid">'+grid+'<path d="M8 0V103M220 0V103M432 0V103"/></g>'+
+      strokes+markers+'</svg><div class="times">'+c.times.map(pair=>'<span>'+t(pair)+'</span>').join("")+'</div></div>'+
+      '<div class="legend">'+stats+'</div>';
+  }
+  function memory(c){
+    return '<ol class="timeline">'+c.steps.map((s,i)=>'<li style="--i:'+i+'"><b>'+s[lang]+'</b><span>'+s[lang+2]+'</span></li>').join("")+'</ol>';
+  }
+  function trail(c){
+    return '<ol class="route">'+c.path.map((pair,i)=>
+      '<li style="--i:'+i+'"><div class="planet"><i></i><b>'+num(i+1)+'</b></div><span>'+t(pair)+'</span></li>').join("")+
+      '</ol><div class="source">'+tr("Wikipedia · Esempio di appunto","Wikipedia · Example note")+'</div>';
+  }
+  function wave(c,index){
+    const bars=Array.from({length:86},(_,i)=>{
+      const x=i/85,k=index+1;
+      const envelope=Math.abs(Math.sin(Math.PI*x)*(Math.cos((3+k)*x*Math.PI)+.32));
+      const value=5+Math.min(95,envelope*(42+32*Math.sin(i*53+k)+18*Math.cos(i*37)));
+      return '<i style="height:'+value.toFixed(1)+'%;animation-delay:'+(-i*.057).toFixed(3)+'s"></i>';
     });
-    tint=colorAt(score);
-    document.documentElement.style.setProperty("--hot",tint.join(" "));
-    $("points").textContent=score+"%";
-    $("bar").setAttribute("aria-valuenow",score);
-    $("bar").firstElementChild.style.width=score+"%";
-    $("diff").classList.remove("jump");
-    if(change){
-      $("diff").textContent=(change>0?"+":"")+change;
-      void $("diff").offsetWidth;
-      $("diff").classList.add("jump");
-    }
-    if(animate){
-      energy=1;
-      $("speech").classList.remove("arrive");
-      void $("speech").offsetWidth;
-      $("speech").classList.add("arrive");
-    }
-    if(ctx)refresh();
+    return '<div class="audio"><b>'+t(c.route)+'</b><div class="waveform" aria-hidden="true">'+bars.join("")+'</div><p>'+t(c.signal)+'</p></div>';
   }
-  function reset(){
-    path=[];score=10;tapsCount=0;tapped=false;lastChoice=0;
-    display();
+  function apartment(c,index){
+    const nodes=[[123,118],[60,56],[196,46]];
+    const cells=["M98 96H149V134H98Z","M10 10H137V93H10Z","M141 10H265V93H141Z"];
+    const lines=["M24 117H123","M24 117H67V56H60","M24 117H196V46"];
+    const [x,y]=nodes[index];
+    return '<div class="house"><svg viewBox="0 0 275 146" fill="none" aria-hidden="true">'+
+      '<path class="glow" d="'+cells[index]+'"/>'+
+      '<g class="architecture"><path d="M107 136H8V8H267V136H139 M139 8V64M139 83V94 M8 94H53M77 94H139M139 94H187M207 94H267" stroke-width="3"/>'+
+      '<path d="M107 136v-27a27 27 0 0 1 27 27M52 94V73a21 21 0 0 1 21 21M187 94V75a19 19 0 0 1 19 19"/>'+
+      '<path d="M90 18H126V42H90ZM95 22h12v16H95zM110 22h12v16h-12zM20 19h40v10H30v28H20ZM51 42h25v22H51z M226 21h30v54h-30zM229 24h24v10h-24zM226 38h30M155 18h27v7h-27z"/>'+
+      '<path d="M31 8h42m76 0h33M267 38v18M207 136h24" stroke-width="3" stroke="var(--window)"/></g>'+
+      '<rect x="16" y="105" width="18" height="23" rx="2" class="device"/><path d="M20 110h10m-10 5h10m-10 5h6" stroke="currentColor"/>'+
+      '<path d="'+lines[index]+'" class="trace" pathLength="1"/><circle class="beacon" cx="'+x+'" cy="'+y+'" r="10"/><circle cx="'+x+'" cy="'+y+'" r="3.5" fill="currentColor"/></svg>'+
+      '<div class="room"><span>'+tr("Scena simulata","Simulated scene")+'</span><b>'+t(c.room)+'</b><p>'+t(c.state)+'</p></div></div>';
   }
-  function choose(i){
-    const now=performance.now();
-    if(lastChoice&&now-lastChoice<320)return;
-    lastChoice=now;
-    const keyboard=document.activeElement.matches(".choice:focus-visible");
-    if(tapped){tapped=false;display()}
-    else if(path.length===4)reset();
-    else{
-      const previous=score;
-      score=Math.max(0,Math.min(100,score+delta[path.length][i]));
-      path.push(i);
-      display(score-previous);
+  const graphs={emotions:curves,memory,curiosity:trail,voice:wave,home:apartment};
+  function layerChart(view){
+    if(view.styles)return '<div class="voices">'+view.items.map((pair,i)=>
+      '<div style="--i:'+i+'"><b>'+t(pair)+'</b><p>'+t(view.styles[i])+'</p></div>').join("")+'</div>';
+    const count=view.items.length;
+    const radar=count<7;
+    let polygon="";
+    if(radar){
+      const point=(i,r)=>{
+        const a=i*Math.PI*2/count;
+        return [100+Math.sin(a)*r,100-Math.cos(a)*r].map(n=>n.toFixed(2)).join(",");
+      };
+      const shape=r=>view.items.map((_,i)=>point(i,r)).join(" ");
+      polygon='<svg class="radar" viewBox="0 0 200 200" aria-hidden="true">'+
+        [20,40,60,80].map(r=>'<polygon points="'+shape(r)+'"/>').join("")+
+        view.items.map((_,i)=>'<path d="M100 100L'+point(i,80)+'"/>').join("")+
+        '<polygon class="profile" points="'+view.scores.map((v,i)=>point(i,v*.8)).join(" ")+'"/>'+
+        view.scores.map((v,i)=>'<circle cx="'+point(i,v*.8).split(",")[0]+'" cy="'+point(i,v*.8).split(",")[1]+'" r="2.5"/>'+
+          '<text x="'+point(i,92).split(",")[0]+'" y="'+point(i,92).split(",")[1]+'">'+(i+1)+'</text>').join("")+'</svg>';
     }
-    if(keyboard)$("answers").firstElementChild.focus({preventScroll:true});
+    return '<div class="layerChart '+(radar?'radial':'')+'">'+polygon+'<ol class="readings">'+view.items.map((pair,i)=>
+      '<li><span>'+(radar?(i+1)+' · ':'')+t(pair)+'</span><b>'+(view.scores[i]??"–")+'</b>'+
+      '<i style="--value:'+(view.scores[i]??0)+'%;--i:'+i+'"></i></li>').join("")+'</ol></div>';
   }
-  $("it").onclick=()=>{language=0;display(0,false)};
-  $("en").onclick=()=>{language=1;display(0,false)};
-  $("restart").onclick=reset;
-  $("touch").onclick=()=>{
-
-    tapsCount++;tapped=true;lastChoice=0;display();
-  };
-  document.addEventListener("keydown",event=>{
-    if(event.altKey||event.metaKey||event.ctrlKey||event.repeat)return;
-    if(/^[123]$/.test(event.key))$("answers").children[Number(event.key)-1]?.click();
-    if(event.key==="Escape" && tapped){tapped=false;display()}
-  });
-  // A procedural light field. All animation and dialogue stay in this document.
-  const canvas=document.querySelector("canvas");
-  const ctx=canvas.getContext("2d",{alpha:true});
-  const reduced=matchMedia("(prefers-reduced-motion: reduce)");
-  const tau=Math.PI*2;
-  let seed=501, px=0,py=0,mx=0,my=0,frame=0,last=0;
-  function noise(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
-  const sparks=Array.from({length:2500},()=>[noise()*tau,Math.acos(2*noise()-1),noise(),noise()]);
-  const dust=Array.from({length:430},()=>[noise()*tau,165+noise()*100,noise(),noise()]);
-  function ring(radius,start=0,end=tau,width=1,opacity=.5,color=tint){
-    ctx.beginPath();ctx.arc(0,0,radius,start,end);ctx.lineWidth=width;ctx.strokeStyle="rgba("+color+","+opacity+")";ctx.stroke();
+  function toggleLayer(i){
+    layerIndex=i===layerIndex?-1:i;
+    for(const b of $("metrics").querySelectorAll("button"))b.setAttribute("aria-expanded",String(+b.dataset.layer===layerIndex));
+    illustrate();
+    core.react();scheduleLayout();
   }
-  function halo(size,stops){
-    const g=ctx.createRadialGradient(0,0,0,0,0,size);
-    for(const [offset,alpha,shade] of stops)g.addColorStop(offset,"rgba("+(shade||tint)+","+alpha+")");
-    ctx.fillStyle=g;ctx.fillRect(-size,-size,size*2,size*2);
+  function illustrate(){
+    const topic=topics[current];
+    const chart=$("chart");
+    const view=layerIndex>=0?layers[current][layerIndex]:null;
+    $("tabs").hidden=!!view||!topic.cases;
+    $("restore").hidden=!view;
+    $("widgetTitle").textContent=view?topic.stats[layerIndex][1+lang]:t(topic.panel);
+    $("sample").textContent=(current===1||view?.scores)?tr("Valori illustrativi · 0–100","Sample scores · 0–100"):tr("Simulazione","Simulation");
+    if(view){
+      $("restore").textContent=current===0?tr("Torna al rispetto","Back to respect"):tr("Torna agli esempi","Back to examples");
+      chart.innerHTML=layerChart(view);
+      $("caption").textContent=t(view.caption);
+    }else if(current===0){
+      chart.innerHTML=identity(topic);
+      meter();
+      $("slider").oninput=e=>{respect=+e.target.value;meter();scheduleLayout()};
+    }else{
+      const index=selected[current],c=topic.cases[index];
+      for(const b of $("tabs").children)b.setAttribute("aria-pressed",String(+b.dataset.case===index));
+      chart.innerHTML=graphs[topic.id](c,index);
+      $("caption").textContent=t(c.text);
+    }
   }
-  function draw(ms){
-    const s=canvas.width/560,t=ms*.001,pulse=1+.016*Math.sin(1.34*t)+.06*energy;
-    energy*=.9;mx+=(px-mx)*.112;my+=(py-my)*.112;
-    const c="rgb("+tint+")", white=[255,252,238];
-    ctx.setTransform(s,0,0,s,canvas.width*.5,canvas.height*.5);
-    ctx.clearRect(-284,-284,568,568);
-    ctx.globalCompositeOperation="source-over";
-    ctx.globalAlpha=1;
-    halo(276,[[0,.047],[.5,.086],[.72,.035],[1,0]]);
-    ring(239,0,tau,.65,.16);
-    ring(225,0,tau,.65,.07);
-    for(let i=0;i<144;i++){
-      const a=i/144*tau,m=i%12===0;
-      const r=m?230:235;
-      ctx.strokeStyle="rgba("+tint+","+(m?.8:.32)+")";
-      ctx.lineWidth=m?1.45:.72;
-      ctx.beginPath();ctx.moveTo(r*Math.cos(a),r*Math.sin(a));ctx.lineTo(239*Math.cos(a),239*Math.sin(a));ctx.stroke();
+  let counterFrame;
+  function countIn(){
+    cancelAnimationFrame(counterFrame);
+    const readouts=[...$("metrics").querySelectorAll("strong")];
+    const values=readouts.map(n=>n.textContent);
+    const start=performance.now();
+    const advance=now=>{
+      let finished=true;
+      readouts.forEach((node,i)=>{
+        const fraction=core.still?1:Math.min(1,Math.max(0,(now-start-150-i*90)/610));
+        const value=values[i];
+        if(fraction>=1){node.textContent=value;return}
+        finished=false;
+        const n=Math.floor(parseInt(value,10)*(1-(1-fraction)**3));
+        node.textContent=value.replace(/^\d+/,d=>String(n).padStart(d.length,"0"));
+      });
+      if(!finished)counterFrame=requestAnimationFrame(advance);
+    };
+    counterFrame=requestAnimationFrame(advance);
+  }
+  function detail(){
+    const topic=topics[current], future=topic.id==="home";
+    label($("prev"),tr("Precedente","Previous"));
+    label($("next"),tr("Successiva","Next"));
+    $("index").textContent=num(current+1)+" / "+num(topics.length);
+    $("chapter").innerHTML=icon(topic)+t(topic.label)+(future?'<b>'+tr("In progetto","Planned")+'</b>':'');
+    $("question").textContent=t(topic.question);
+    $("summary").textContent=t(topic.intro);
+    const interactive=!!layers[current];
+    $("metrics").innerHTML=topic.stats.map(([n,it,en],i)=>{
+      const tag=interactive?"button":"div";
+      const extra=interactive?' data-layer="'+i+'" aria-expanded="'+(layerIndex===i)+'" aria-controls="chart"':'';
+      return '<'+tag+' class="metric"'+(interactive?' aria-label="'+n+' '+tr(it,en)+'"':'')+extra+' style="--i:'+i+'"><strong>'+n+'</strong><span>'+tr(it,en)+'</span></'+tag+'>';
+    }).join("");
+    $("tabs").setAttribute("aria-label",t(topic.panel));
+    $("tabs").hidden=!topic.cases;
+    $("tabs").innerHTML=topic.cases?topic.cases.map((c,i)=>'<button data-case="'+i+'">'+t(c.name)+'</button>').join(""):"";
+    illustrate();
+    $("story").querySelector(".fine")?.remove();
+    const note=document.createElement("p");
+    note.className="fine";note.textContent=t(topic.fine);
+    $("story").append(note);
+  }
+  // Draw from the actual center of the moving core to each active control.
+  function layout(oldBox=null,opened=false){
+    const bounds=stage.getBoundingClientRect(),anchor=$(current<0?"socket":"dock").getBoundingClientRect();
+    const size=Math.min(anchor.width,anchor.height);
+    const cx=anchor.left+anchor.width/2-bounds.left,cy=anchor.top+anchor.height/2-bounds.top;
+    Object.assign(nucleus.style,{width:size+"px",height:size+"px",left:cx-size/2+"px",top:cy-size/2+"px"});
+    core.resize();
+    const entering=oldBox&&!shortMotion();
+    if(entering){
+      const dx=oldBox.left+oldBox.width/2-(bounds.left+cx),dy=oldBox.top+oldBox.height/2-(bounds.top+cy);
+      const scale=oldBox.width/size;
+      nucleus.getAnimations().forEach(a=>a.cancel());
+      nucleus.animate([
+        {transform:"translate("+dx+"px,"+dy+"px) scale("+scale+")"},
+        {transform:"translate("+dx*.33+"px,"+(dy*.44-11)+"px) scale("+Math.min(scale,.82)+")",offset:.43},
+        {transform:"translate(0,0) scale(1)"}
+      ],{duration:790,easing:"cubic-bezier(.22,.67,.25,1)"});
     }
-    for(let i=0;i<4;i++){
-      let a=i*tau/4+.21+t*.045;
-      ring(244,a,a+.23,1,.6);
-      a=i*tau/4;
-      ring(213,a-.083,a+.083,1,.38);
-      ctx.fillStyle=c;ctx.fillRect(239*Math.cos(a)-1.5,239*Math.sin(a)-1.5,3,3);
-    }
-    ctx.save();
-    ctx.translate(4*mx,4*my);ctx.scale(pulse,pulse);
-    ctx.globalCompositeOperation="lighter";
-    halo(221,[[0,.045],[.4,.02],[.73,.08],[.84,.22],[.94,.04],[1,0]]);
-    ctx.fillStyle=c;
-    for(const [a,r,k,v] of dust){
-      let angle=a+t*(k-.5)*.084;
-      ctx.globalAlpha=v*(.4+.27*Math.sin(a*50+t*2));
-      ctx.fillRect(Math.cos(angle)*r,Math.sin(angle)*r,k*1.6+.32,k*1.6+.32);
-    }
-    // A rotating volume with polar folds, a recessed pupil and an uneven rim.
-    ctx.save();
-    ctx.rotate(.26+.12*Math.sin(.28*t)+.16*mx);
-    for(let j=0;j<57;j++){
-      const v=j/56, z=(v-.5)*2, rr=Math.sqrt(1-z*z),p=t*.43+v*5;
-      ctx.beginPath();
-      for(let i=0;i<=224;i++){
-        const a=tau*i/224;
-        const w=Math.sin(a*4+p+z*2)*8+Math.cos(a*7-t*.85+z)*4+Math.sin(a*11+t+z*6)*2.8;
-        const r=(185+w)*rr;
-        const x=Math.cos(a)*r;
-        const y=Math.sin(a)*r*(.73+.04*Math.cos(.3*t))+z*123+w*rr*.48;
-        if(!i)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+    const point=node=>{
+      const r=node.getBoundingClientRect();
+      return [r.left+r.width/2-bounds.left,r.top+r.height/2-bounds.top];
+    };
+    const small=matchMedia("(max-width: 850px)").matches;
+    const narrow=matchMedia("(max-width: 590px)").matches;
+    let routes=[];
+    if(current<0){
+      for(const [i,pin] of [...$("questions").querySelectorAll(".pin")].entries()){
+        const [x,y]=point(pin),dir=x<cx?-1:1;
+        if(small){
+          const r=$( "socket" ).getBoundingClientRect();
+          const rail=narrow?x-11:cx;
+          const bend=narrow?r.bottom-bounds.top-10:y;
+          routes.push("M"+cx+" "+cy+" V"+(bend-13)+" L"+(narrow?cx-13:cx)+" "+bend+" H"+rail+" V"+y+" H"+x);
+        }else{
+          const pointA=cx+dir*size*.34;
+          const pointB=x-dir*18;
+          const junction=cy+(y-cy)*.65;
+          routes.push("M"+cx+" "+cy+" L"+pointA+" "+junction+" L"+pointB+" "+y+" H"+x);
+        }
       }
-      ctx.closePath();ctx.lineWidth=j%9===1?1.04:.56;
-      ctx.globalAlpha=j%9===1?.4:.145;
-      ctx.strokeStyle=c;ctx.stroke();
-    }
-    for(const [a,b,k,v] of sparks){
-      const theta=a+t*.13+Math.sin(b*4+t*.6)*.22,lat=b+.022*Math.sin(a*7+t);
-      const r=183+(k-.52)*13+6*Math.sin(theta*4+b*2+t*.56);
-      const x=r*Math.cos(theta)*Math.sin(lat),y=r*Math.cos(lat),z=r*Math.sin(theta)*Math.sin(lat);
-      const size=.47+v*1.38;
-      ctx.globalAlpha=(.28+.46*v)*(.74+.22*Math.sin(t*1.83+a*133));
-      ctx.fillRect(x,.777*y+.629*z,size,size);
-    }
-    ctx.restore();
-    for(let j=0;j<16;j++){
-      const v=j/16;
-      ctx.beginPath();
-      for(let i=0;i<=240;i++){
-        const a=tau*i/240;
-        const r=179+9*Math.sin(a*3+v*2+t*.49)+4*Math.cos(a*8-t+v*2)+8*v+Math.sin(a*15+t+v*4)*2;
-        const x=r*Math.cos(a),y=r*Math.sin(a);
-        if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);
+    }else{
+      const dock=$("dock").getBoundingClientRect(), article=$("story").getBoundingClientRect();
+      const metrics=$("metrics").getBoundingClientRect();
+      if(small){
+        const x=metrics.left-bounds.left;
+        routes.push("M"+cx+" "+cy+" H"+(x-5));
+        routes.push("M"+cx+" "+cy+" V"+(article.top-bounds.top-9));
+      }else{
+        const x=article.left-bounds.left-16;
+        const y=article.top-bounds.top+12;
+        const y2=document.querySelector(".panel").getBoundingClientRect().top-bounds.top+21;
+        const branch=Math.min(x-20,dock.right-bounds.left);
+        routes.push("M"+cx+" "+cy+" H"+branch+" L"+(x-12)+" "+y+" H"+x);
+        routes.push("M"+cx+" "+cy+" H"+branch+" L"+(x-12)+" "+y2+" H"+x);
+        routes.push("M"+cx+" "+cy+" V"+(metrics.top-bounds.top-5));
       }
-      ctx.strokeStyle=c;ctx.lineWidth=.67;ctx.globalAlpha=.26;ctx.stroke();
     }
-    ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over";
-    ctx.translate(21*mx,21*my);
-    const black=[4,3,5];
-    halo(163,[[0,1,black],[.4,.95,black],[.7,.64,black],[1,0,black]]);
-    ctx.globalCompositeOperation="lighter";
-    const blink=1+.05*Math.sin(t*1.7)+.15*energy;
-    ctx.scale(blink,blink);
-    for(let j=0;j<20;j++){
-      const a=j*2.52+t*(j%2?.13:-.09);
-      ring(69+j*3.1,a,a+.14+(j%4)*.5,j%3===0?.97:.56,.15+.15*(j%3));
+    circuit.setAttribute("viewBox","0 0 "+bounds.width+" "+bounds.height);
+    circuit.setAttribute("width",bounds.width);
+    circuit.setAttribute("height",bounds.height);
+    circuit.style.width=bounds.width+"px";
+    circuit.style.height=bounds.height+"px";
+    const paths=routes.map((d,i)=>{
+      const delay=(entering?235:0)+i*47;
+      return '<g style="--delay:'+delay+'ms"><path class="rail" pathLength="1" d="'+d+'"/><path class="packet" pathLength="1" d="'+d+'"/></g>';
+    }).join("");
+    const signature=routes.join("|");
+    if(circuit.dataset.shape!==signature || opened){
+      circuit.dataset.shape=signature;
+      circuit.classList.toggle("draw",opened);
+      circuit.innerHTML=paths;
+      if(current>=0){
+        for(const rail of circuit.querySelectorAll(".rail")){
+          const tip=rail.getPointAtLength(rail.getTotalLength());
+          const dot=document.createElementNS(circuit.namespaceURI,"circle");
+          dot.setAttribute("class","pinpoint");
+          dot.setAttribute("cx",tip.x);dot.setAttribute("cy",tip.y);dot.setAttribute("r","2.2");
+          circuit.append(dot);
+        }
+      }
     }
-    halo(108,[[0,.8],[.25,.25],[.5,.12],[1,0]]);
-    for(let j=0;j<10;j++){
-      const a=j*tau/10+t*.1;
-      ring(56,a+.052,a+.54,1.05,.75);
-      ring(51,a+.02,a+.57,.55,.42);
+  }
+  function scheduleLayout(){
+    cancelAnimationFrame(resizeFrame);
+    resizeFrame=requestAnimationFrame(()=>layout());
+  }
+  function show(index,{navigate=false,focus=false,update=false}={}){
+    const before=update?null:nucleus.getBoundingClientRect();
+    cancelAnimationFrame(resizeFrame);
+    if(index>=0)lastTopic=index;
+    cancelAnimationFrame(counterFrame);
+    if(index!==current)layerIndex=-1;
+    current=index;
+    if(navigate)updateURL(index,true);
+    if(!update)window.scrollTo({top:0,behavior:"instant"});
+    const detailOpen=current>=0;
+    $("overview").hidden=detailOpen;
+    $("detail").hidden=!detailOpen;
+    stage.dataset.page=detailOpen?topics[current].id:"map";
+    chromeText();
+    core.color(current===0?respect:10);
+    if(detailOpen)detail();else overview();
+    if(!update){
+      core.react();
+      stage.classList.remove("enter");
+      void stage.offsetWidth;
     }
-    ring(42,0,tau,1.28,.8);ring(35,0,tau,.75,.9);
-    const streak=ctx.createLinearGradient(-201,0,201,0);
-    for(const [v,a] of [[0,0],[.35,.17],[.5,.94],[.65,.17],[1,0]])streak.addColorStop(v,"rgba("+tint+","+a+")");
-    ctx.fillStyle=streak;ctx.fillRect(-201,-.64,402,1.28);
-    halo(61,[[0,1,white],[.12,1,white],[.2,.96],[.41,.63],[.72,.13],[1,0]]);
-    halo(39,[[0,1,white],[.17,.92,white],[.33,.68],[1,0]]);
-    ctx.restore();
+    layout(before?.width?before:null,true);
+    if(!update){
+      stage.classList.add("enter");
+      if(detailOpen&&!core.still)countIn();
+    }
+    if(focus){
+      const target=detailOpen?$("question"):$("questions").children[lastTopic];
+      target.focus({preventScroll:true});
+    }
   }
-  function tick(ms){
-    frame=0;
-    if(document.hidden)return;
-    if(ms-last>40||reduced.matches){draw(reduced.matches?1300:ms);last=ms}
-    if(!reduced.matches)frame=requestAnimationFrame(tick);
-  }
-  function refresh(){
-    if(!frame&&!document.hidden)frame=requestAnimationFrame(tick);
-  }
-  const resize=()=>{
-    const pixels=Math.max(300,Math.round(canvas.clientWidth*Math.min(2,devicePixelRatio)));
-    if(canvas.width!==pixels)canvas.width=canvas.height=pixels;
-    refresh();
-  };
-  if(!ctx){display(0,false);return;}
-  $("touch").addEventListener("pointermove",e=>{
-    if(reduced.matches)return;
-    const b=canvas.getBoundingClientRect();
-    px=((e.clientX-b.left)/b.width-.5)*2.6;py=((e.clientY-b.top)/b.height-.5)*2.6;
+  function open(topic){show(topic,{navigate:true,focus:true})}
+  function shift(by){open((current+by+topics.length)%topics.length)}
+  $("questions").addEventListener("click",e=>{
+    const button=e.target.closest("[data-topic]");
+    if(button)open(+button.dataset.topic);
   });
-  $("touch").addEventListener("pointerleave",()=>{px=py=0});
-  document.addEventListener("visibilitychange",refresh);
-  reduced.addEventListener("change",refresh);
-  window.addEventListener("resize",resize);
-  resize();
-  display(0,false);
+  $("tabs").addEventListener("click",e=>{
+    const key=e.target.closest("[data-case]");
+    if(!key||+key.dataset.case===selected[current])return;
+    selected[current]=+key.dataset.case;
+    core.react();illustrate();scheduleLayout();
+  });
+  $("chart").addEventListener("click",e=>{
+    const preset=e.target.closest("[data-level]");
+    if(preset){
+      respect=+preset.dataset.level;
+      $("slider").value=respect;
+      core.react();meter();scheduleLayout();
+    }
+  });
+  $("metrics").onclick=e=>{
+    const button=e.target.closest("[data-layer]");
+    if(button)toggleLayer(+button.dataset.layer);
+  };
+  $("restore").onclick=()=>{
+    const old=layerIndex;
+    toggleLayer(old);
+    $("metrics").children[old]?.focus({preventScroll:true});
+  };
+  $("touch").onclick=()=>open(current<0?1:-1);
+  $("allTopics").onclick=()=>open(-1);
+  $("prev").onclick=()=>shift(-1);
+  $("next").onclick=()=>shift(1);
+  for(const [i,id] of ["it","en"].entries())$(id).onclick=()=>{
+    if(lang===i)return;
+    lang=i;
+    updateURL(current,false);
+    show(current,{update:true});
+  };
+  function setStill(still){
+    for(const a of nucleus.getAnimations())a.cancel();
+    core.motion(still);
+    updateMotion();
+  }
+  $("motion").onclick=()=>setStill(!core.still);
+  core.reduced.addEventListener("change",e=>setStill(e.matches));
+  window.addEventListener("popstate",()=>{
+    lang=+(new URL(location.href).searchParams.get("lang")==="en");
+    show(slug(),{focus:true});
+  });
+  window.addEventListener("hashchange",()=>{if(slug()!==current)show(slug(),{focus:true})});
+  window.addEventListener("resize",scheduleLayout);
+  document.addEventListener("keydown",e=>{
+    if(e.metaKey||e.ctrlKey||e.altKey||e.repeat)return;
+    if(e.key==="Escape"&&current>=0){if(layerIndex>=0)$("restore").click();else open(-1);return}
+    if(e.target.matches("input"))return;
+    if(current===-1&&/^[1-6]$/.test(e.key))open(+e.key-1);
+    if(current>=0&&["ArrowLeft","ArrowRight"].includes(e.key)){
+      e.preventDefault();shift(e.key==="ArrowLeft"?-1:1);
+    }
+  });
+  show(slug());
 })();
